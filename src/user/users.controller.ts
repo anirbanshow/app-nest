@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Res } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { UsersService } from "./users.service.js";
 
@@ -55,6 +55,59 @@ export class UsersController {
                 name: 'John Doe',
                 email: 'john.doe@example.com',
             },
+        });
+    }
+
+    @Put('update/:id')
+    updateUser(
+        @Param('id') id: string,
+        @Body() body: any,
+        @Res() res: Response
+    ) {
+
+        const user = this.usersService.updateUser(id, body);
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found',
+            });
+        }
+
+        return res.status(200).json({
+            message: 'User updated successfully',
+            data: user,
+        });
+    }
+
+    @Patch('update/:id')
+    updateUserPatch(
+        @Param('id') id: string,
+        @Body() body: any,
+        @Res() res: Response
+    ) {
+        const user = this.usersService.updateUserPatch(id, body);
+
+        if (!user) {
+            return res.status(404).json({
+                message: 'User not found',
+            });
+        }
+
+        return res.status(200).json({
+            message: 'User updated successfully',
+            data: user,
+        });
+    }
+
+    @Delete('delete/:id')
+    deleteUser(
+        @Param('id') id: string,
+        @Res() res: Response
+    ) {
+        const user = this.usersService.deleteUser(id);
+        return res.status(200).json({
+            message: 'User deleted successfully',
+            data: user,
         });
     }
 }
