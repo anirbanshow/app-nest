@@ -1,6 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Res } from "@nestjs/common";
+import { Body, Controller, DefaultValuePipe, Delete, Get, HttpCode, Param, ParseBoolPipe, ParseFloatPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Res } from "@nestjs/common";
 import type { Response } from "express";
 import { UsersService } from "./users.service.js";
+import { CreateUserDto } from "./dto/create-user.dto.js";
+import { UppercasePipe } from "../uppercase/uppercase.pipe.js";
+import { AgePipe } from "../age/age.pipe.js";
+import { TrimPipe } from "../trim/trim.pipe.js";
 
 @Controller('users')
 export class UsersController {
@@ -29,8 +33,50 @@ export class UsersController {
     }
 
     @Get('profile/:id')
-    getProfile(@Param('id') id: string) {
+    getProfile(@Param('id', ParseIntPipe) id: number) {
         return this.usersService.getProfile(id);
+    }
+
+    @Get('price/:price')
+    getPrice(@Param('price', ParseFloatPipe) price: number) {
+        return {
+            price: price,
+            type: typeof price,
+            message: 'Price is a float number',
+        };
+    }
+
+    @Get('active/:active')
+    getActive(@Param('active', ParseBoolPipe) active: boolean) {
+        return {
+            active: active,
+            type: typeof active,
+            message: 'Active is a boolean',
+        };
+    }
+
+    @Get(':userId')
+    getUserId(@Param('userId', ParseUUIDPipe) userId: string) {
+        return {
+            userId: userId,
+            type: typeof userId,
+            message: 'UserId is a number',
+        };
+    }
+
+    @Get('user-limiy')
+    getUserLimit(
+        @Query(
+            'limit',
+            new DefaultValuePipe(10),
+            ParseIntPipe
+        ) limit: number
+    ) {
+        return {
+            limit: limit,
+            type: typeof limit,
+            message: 'Limit is a number',
+        };
     }
 
     @Get('total')
@@ -42,7 +88,7 @@ export class UsersController {
 
     @Post('create')
     @HttpCode(200)
-    createUser(@Body() body: any) {
+    createUser(@Body() body: CreateUserDto) {
         return this.usersService.createUser(body);
     }
 
@@ -109,5 +155,32 @@ export class UsersController {
             message: 'User deleted successfully',
             data: user,
         });
+    }
+
+    @Get('uppercase/:name')
+    getUpperCase(@Param('name', UppercasePipe) name: string) {
+        return {
+            name: name,
+            type: typeof name,
+            message: 'Name is a string',
+        };
+    }
+
+    @Get('age/:age')
+    getAge(@Param('age', AgePipe) age: number) {
+        return {
+            age: age,
+            type: typeof age,
+            message: 'Age is a number',
+        };
+    }
+
+    @Get('trim/:name')
+    getTrim(@Param('name', TrimPipe) name: string) {
+        return {
+            name: name,
+            type: typeof name,
+            message: 'Name is a string',
+        };
     }
 }

@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { CreateUserDto } from "./dto/create-user.dto.js";
 
 @Injectable() // This is a decorator that allows the class to be injected as a dependency
 // in other words, it allows the class to be used as a dependency in other classes
@@ -28,21 +29,25 @@ export class UsersService {
         return this.users;
     }
 
-    getProfile(id: string) {
-        return this.users.find(user => user.id === parseInt(id));
+    getProfile(id: number) {
+        return this.users.find(user => user.id === id);
     }
 
     getTotalUsers() {
         return this.users.length;
     }
 
-    createUser(body: any) {
-        this.users.push(body);
+    createUser(CreateUserDto: CreateUserDto) {
+
+        const user = {
+            id: this.users.length + 1,
+            ...CreateUserDto
+        };
+
+        this.users.push(user);
         return {
             message: 'User created successfully',
-            data: {
-                body
-            },
+            data: CreateUserDto
         };
     }
 
