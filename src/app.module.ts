@@ -8,6 +8,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { OrdersModule } from './orders/orders.module.js';
 import { CategoryModule } from './category/category.module.js';
+import { ProductModule } from './product/product.module.js';
 
 @Module({
   imports: [
@@ -17,7 +18,8 @@ import { CategoryModule } from './category/category.module.js';
       rootPath: join(import.meta.dirname, '..', 'public'),
     }),
     OrdersModule,
-    CategoryModule
+    CategoryModule,
+    ProductModule
   ],
   controllers: [AppController, UsersController],
   providers: [AppService],
