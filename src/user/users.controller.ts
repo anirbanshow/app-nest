@@ -1,12 +1,15 @@
-import { Body, Controller, DefaultValuePipe, Delete, Get, HttpCode, HttpException, Param, ParseBoolPipe, ParseFloatPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Res } from "@nestjs/common";
+import { Body, Controller, DefaultValuePipe, Delete, Get, HttpCode, HttpException, Param, ParseBoolPipe, ParseFloatPipe, ParseIntPipe, ParseUUIDPipe, Patch, Post, Put, Query, Res, UseGuards, UseInterceptors } from "@nestjs/common";
 import type { Response } from "express";
 import { UsersService } from "./users.service.js";
 import { CreateUserDto } from "./dto/create-user.dto.js";
 import { UppercasePipe } from "../uppercase/uppercase.pipe.js";
 import { AgePipe } from "../age/age.pipe.js";
 import { TrimPipe } from "../trim/trim.pipe.js";
+import { AuthGuard } from "../auth/auth.guard.js";
+import { LoggingInterceptor } from "../logging/logging.interceptor.js";
 
 @Controller('users')
+// @UseInterceptors(LoggingInterceptor) // This will apply the LoggingInterceptor to all the methods in the UsersController
 export class UsersController {
     // Constructor is a special method that is used to inject the UsersService into the UsersController
     // This is a private property that is used to inject the UsersService into the UsersController
@@ -15,6 +18,7 @@ export class UsersController {
     constructor(private usersService: UsersService) { }
 
     @Get()
+    // @UseInterceptors(LoggingInterceptor) // This will apply the LoggingInterceptor to this method only
     getUsers(
         @Query('page') page: number,
         @Query('limit') limit: number
@@ -52,15 +56,6 @@ export class UsersController {
             active: active,
             type: typeof active,
             message: 'Active is a boolean',
-        };
-    }
-
-    @Get(':userId')
-    getUserId(@Param('userId', ParseUUIDPipe) userId: string) {
-        return {
-            userId: userId,
-            type: typeof userId,
-            message: 'UserId is a number',
         };
     }
 
@@ -181,6 +176,23 @@ export class UsersController {
             name: name,
             type: typeof name,
             message: 'Name is a string',
+        };
+    }
+
+    @Get('profile')
+    @UseGuards(AuthGuard)
+    getAuthenticatedProfile() {
+        return {
+            message: 'Profile fetched successfully',
+        };
+    }
+
+    @Get(':userId')
+    getUserId(@Param('userId', ParseUUIDPipe) userId: string) {
+        return {
+            userId: userId,
+            type: typeof userId,
+            message: 'UserId is a number',
         };
     }
 }
